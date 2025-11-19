@@ -1,17 +1,20 @@
+
 import React from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { Navbar } from './components/Layout/Navbar';
 import { Home } from './pages/Home';
 import { Dashboard } from './pages/Dashboard';
 import { Login } from './pages/Login';
-import { Admin } from './pages/Admin';
 import { History } from './pages/History';
+import { Admin } from './pages/Admin';
+import { MusicPlayer } from './components/ui/MusicPlayer';
+import { LiveNotifications } from './components/ui/LiveNotifications';
 
 // Wrapper to conditionally render Navbar
 const Layout = ({ children }: { children?: React.ReactNode }) => {
   const location = useLocation();
   const isAuthPage = location.pathname === '/login';
-  const isAdminPage = location.pathname.startsWith('/admin');
+  const isAdminPage = location.pathname === '/admin';
 
   // Standalone pages do not show the main site Navbar/Footer
   const isStandalone = isAuthPage || isAdminPage;
@@ -21,6 +24,12 @@ const Layout = ({ children }: { children?: React.ReactNode }) => {
       {!isStandalone && <Navbar />}
       <main>{children}</main>
       
+      {/* Background Music Player */}
+      <MusicPlayer />
+
+      {/* Live Notifications */}
+      {!isAdminPage && <LiveNotifications />}
+
       {!isStandalone && (
         <footer className="bg-black border-t border-gray-900 py-12 mt-12">
             <div className="max-w-7xl mx-auto px-4 text-center">

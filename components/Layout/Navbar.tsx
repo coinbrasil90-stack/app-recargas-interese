@@ -1,22 +1,27 @@
+
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Zap, Menu, X, User, Home, LayoutDashboard, History, LogOut, Shield } from 'lucide-react';
+import { Zap, Menu, X, User, Home, LayoutDashboard, History, LogOut, Plus } from 'lucide-react';
 
 export const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const isAuth = true; // Mock auth state
+  
+  // Check actual auth state from storage
+  const isAuth = !!localStorage.getItem('userName');
   
   // Get user name from storage or default
-  const userName = localStorage.getItem('userName') || 'João Silva';
+  const userName = localStorage.getItem('userName') || 'Usuário';
 
   const handleLogout = () => {
-    // In a real app, clear auth tokens here
-    // localStorage.removeItem('token');
-    // setIsAuth(false);
-    
+    // Clear auth data
+    localStorage.removeItem('userName');
     navigate('/login');
+  };
+
+  const handleAddMoney = () => {
+    alert('Funcionalidade de depósito via Pix em desenvolvimento.');
   };
 
   const NavLink = ({ to, children, icon: Icon }: { to: string; children?: React.ReactNode; icon: any }) => {
@@ -58,15 +63,22 @@ export const Navbar = () => {
             {isAuth && (
               <>
                 <NavLink to="/dashboard" icon={LayoutDashboard}>Painel</NavLink>
-                <NavLink to="/history" icon={History}>Histórico</NavLink>
-                <NavLink to="/admin" icon={Shield}>Admin</NavLink>
               </>
             )}
             {isAuth ? (
                <div className="flex items-center gap-4 ml-4 border-l border-gray-800 pl-4">
-                  <div className="text-right hidden lg:block">
-                    <p className="text-sm font-medium text-white">{userName}</p>
-                    <p className="text-xs text-neon">R$ 45,00</p>
+                  <div className="text-right hidden lg:flex flex-col items-end justify-center">
+                    <p className="text-sm font-medium text-white leading-none mb-1">{userName}</p>
+                    <div className="flex items-center gap-2">
+                        <p className="text-xs text-gray-400">R$ 45,00</p>
+                        <button 
+                            onClick={handleAddMoney}
+                            className="flex items-center gap-1 px-2 py-0.5 rounded bg-neon/10 hover:bg-neon text-neon hover:text-black border border-neon/20 hover:border-transparent text-[10px] font-bold uppercase tracking-wide transition-all"
+                        >
+                            <Plus size={10} strokeWidth={3} />
+                            Adicionar
+                        </button>
+                    </div>
                   </div>
                   <button 
                     onClick={handleLogout}
@@ -104,7 +116,6 @@ export const Navbar = () => {
               <>
                 <NavLink to="/dashboard" icon={LayoutDashboard}>Minha Conta</NavLink>
                 <NavLink to="/history" icon={History}>Histórico de Pedidos</NavLink>
-                <NavLink to="/admin" icon={Shield}>Admin</NavLink>
                 <button 
                   onClick={() => {
                     setIsOpen(false);

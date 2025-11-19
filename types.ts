@@ -1,3 +1,4 @@
+
 import { LucideIcon } from "lucide-react";
 
 export enum RechargeCategory {
@@ -30,6 +31,26 @@ export interface InventoryItem {
   dateAdded: string;
 }
 
+export interface UserProfile {
+  id: string;
+  name: string;
+  email?: string;
+  phone?: string; // Para identificador de celular
+  cpf: string;
+  status: 'ACTIVE' | 'BLOCKED';
+  joinDate: string;
+}
+
+export interface SalesRecord {
+  id: string;
+  date: string;
+  customerIdentifier: string; // Email ou Telefone do cliente
+  productName: string;
+  category: string;
+  value: number;
+  status: 'COMPLETED' | 'PENDING' | 'REFUNDED';
+}
+
 export interface Affiliate {
   id: string;
   name: string;
@@ -46,7 +67,6 @@ export const MOCK_PROVIDERS: Provider[] = [
   { id: 'vivo', name: 'Vivo', category: RechargeCategory.MOBILE, logo: 'smartphone', colors: 'bg-purple-600' },
   { id: 'claro', name: 'Claro', category: RechargeCategory.MOBILE, logo: 'smartphone', colors: 'bg-red-600' },
   { id: 'tim', name: 'TIM', category: RechargeCategory.MOBILE, logo: 'smartphone', colors: 'bg-blue-600' },
-  { id: 'oi', name: 'Oi', category: RechargeCategory.MOBILE, logo: 'smartphone', colors: 'bg-yellow-500' },
   { id: 'netflix', name: 'Netflix', category: RechargeCategory.STREAMING, logo: 'tv', colors: 'bg-red-700' },
   { id: 'amazon', name: 'Amazon Prime', category: RechargeCategory.STREAMING, logo: 'shopping-cart', colors: 'bg-blue-400' },
   { id: 'spotify', name: 'Spotify', category: RechargeCategory.STREAMING, logo: 'music', colors: 'bg-green-500' },
@@ -134,6 +154,11 @@ export const validateCPF = (cpf: string) => {
 export const validateEmail = (email: string) => {
   const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return re.test(email);
+};
+
+export const isValidMobileNumber = (phone: string) => {
+  const num = phone.replace(/\D/g, '');
+  return num.length === 11 && num[2] === '9';
 };
 
 export interface Transaction {

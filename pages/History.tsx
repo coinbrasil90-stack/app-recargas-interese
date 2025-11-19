@@ -1,6 +1,7 @@
-import React from 'react';
-import { CheckCircle2, Clock, Smartphone, Tv, Gamepad2, Filter, Download, Car, CreditCard, QrCode } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Clock, Smartphone, Tv, Gamepad2, Filter, Download, Car, CreditCard, QrCode, FileText } from 'lucide-react';
 import { formatCurrency } from '../types';
+import { ReceiptModal } from '../components/ui/ReceiptModal';
 
 // Dados mockados baseados no Dashboard + extras
 const historyData = [
@@ -47,6 +48,8 @@ const getPaymentMethodDisplay = (method: string) => {
 };
 
 export const History = () => {
+  const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
+
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -55,18 +58,18 @@ export const History = () => {
                 <p className="text-gray-400">Visualize todas as suas recargas e pagamentos.</p>
             </div>
              <div className="flex gap-3">
-                <button className="flex items-center gap-2 px-4 py-2 bg-neon-surface border border-gray-700 rounded-lg text-gray-300 hover:text-white hover:border-gray-500 transition-colors">
+                <button className="flex items-center gap-2 px-4 py-2 bg-neon-surface border-rgb rounded-lg text-gray-300 hover:text-white transition-colors">
                     <Filter size={18} /> <span className="hidden sm:inline">Filtrar</span>
                 </button>
-                <button className="flex items-center gap-2 px-4 py-2 bg-neon-surface border border-gray-700 rounded-lg text-gray-300 hover:text-white hover:border-gray-500 transition-colors">
+                <button className="flex items-center gap-2 px-4 py-2 bg-neon-surface border-rgb rounded-lg text-gray-300 hover:text-white transition-colors">
                     <Download size={18} /> <span className="hidden sm:inline">Exportar</span>
                 </button>
             </div>
         </div>
 
-        <div className="bg-neon-card border border-gray-800 rounded-xl overflow-hidden shadow-lg">
+        <div className="bg-neon-card border-rgb rounded-xl overflow-hidden shadow-lg">
             <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse min-w-[600px]">
+                <table className="w-full text-left border-collapse min-w-[800px]">
                     <thead>
                         <tr className="bg-gray-900/50 border-b border-gray-800 text-xs sm:text-sm uppercase text-gray-500 font-medium">
                             <th className="p-4 sm:p-6">Serviço</th>
@@ -74,6 +77,7 @@ export const History = () => {
                             <th className="p-4 sm:p-6">Método</th>
                             <th className="p-4 sm:p-6">Status</th>
                             <th className="p-4 sm:p-6 text-right">Valor</th>
+                            <th className="p-4 sm:p-6 text-center">Comprovante</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-800">
@@ -104,6 +108,15 @@ export const History = () => {
                                 <td className="p-4 sm:p-6 text-right">
                                     <p className="font-bold text-white text-lg">{formatCurrency(item.value)}</p>
                                 </td>
+                                <td className="p-4 sm:p-6 text-center">
+                                    <button 
+                                        onClick={() => setSelectedReceipt(item)}
+                                        className="p-2 rounded-lg text-gray-400 hover:text-neon hover:bg-neon/10 transition-all"
+                                        title="Ver Comprovante"
+                                    >
+                                        <FileText size={20} />
+                                    </button>
+                                </td>
                             </tr>
                         ))}
                     </tbody>
@@ -116,6 +129,12 @@ export const History = () => {
                  </div>
             )}
         </div>
+
+        <ReceiptModal 
+            data={selectedReceipt} 
+            isOpen={!!selectedReceipt} 
+            onClose={() => setSelectedReceipt(null)} 
+        />
     </div>
   );
 };

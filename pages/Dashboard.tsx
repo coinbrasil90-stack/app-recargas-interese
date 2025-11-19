@@ -1,4 +1,5 @@
-import React from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { 
   BarChart, 
   Bar, 
@@ -8,10 +9,23 @@ import {
   ResponsiveContainer,
   CartesianGrid 
 } from 'recharts';
-import { Wallet, History, ArrowUpRight, Plus, Shield } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { 
+  Wallet, 
+  History, 
+  ArrowUpRight, 
+  Plus, 
+  FileText, 
+  Zap, 
+  Headphones, 
+  User, 
+  LogOut, 
+  ChevronRight 
+} from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { formatCurrency } from '../types';
+import { ReceiptModal } from '../components/ui/ReceiptModal';
+import { WelcomeToast } from '../components/ui/WelcomeToast';
 
 const data = [
   { name: 'Jan', value: 20 },
@@ -30,38 +44,110 @@ const recentTransactions = [
 
 export const Dashboard = () => {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [selectedReceipt, setSelectedReceipt] = useState<any>(null);
+  const [showWelcome, setShowWelcome] = useState(false);
   
   // Get first name or fallback
   const rawName = localStorage.getItem('userName') || 'Usuário';
   const firstName = rawName.split(' ')[0];
 
-  const handleAddMoney = () => {
-    // Placeholder for future implementation of deposit modal/page
-    alert('Funcionalidade de depósito via Pix em desenvolvimento.');
+  useEffect(() => {
+    // Show welcome toast only if coming from a successful login/signup action
+    if (location.state && (location.state as any).showWelcome) {
+        setShowWelcome(true);
+        // Replace history so a refresh doesn't show it again
+        window.history.replaceState({}, document.title);
+    }
+  }, [location]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('userName');
+    navigate('/login');
   };
+
+  const quickActions = [
+    { 
+      label: 'Nova Recarga', 
+      icon: Zap, 
+      desc: 'Fazer pedido', 
+      action: () => navigate('/'),
+      color: 'text-neon',
+      bg: 'bg-neon/10',
+      border: 'hover:border-neon'
+    },
+    { 
+      label: 'Histórico', 
+      icon: History, 
+      desc: 'Meus Pedidos', 
+      action: () => navigate('/history'),
+      color: 'text-blue-400',
+      bg: 'bg-blue-500/10',
+      border: 'hover:border-blue-500'
+    },
+    { 
+      label: 'Adicionar Saldo', 
+      icon: Plus, 
+      desc: 'Depositar via Pix', 
+      action: () => alert('Funcionalidade em breve'),
+      color: 'text-green-400',
+      bg: 'bg-green-500/10',
+      border: 'hover:border-green-500'
+    },
+    { 
+      label: 'Suporte', 
+      icon: Headphones, 
+      desc: 'Ajuda WhatsApp', 
+      action: () => window.open('https://wa.me/', '_blank'),
+      color: 'text-yellow-400',
+      bg: 'bg-yellow-500/10',
+      border: 'hover:border-yellow-500'
+    },
+    { 
+      label: 'Meu Perfil', 
+      icon: User, 
+      desc: 'Dados pessoais', 
+      action: () => alert('Edição de perfil em breve'),
+      color: 'text-purple-400',
+      bg: 'bg-purple-500/10',
+      border: 'hover:border-purple-500'
+    },
+    { 
+      label: 'Sair', 
+      icon: LogOut, 
+      desc: 'Encerrar sessão', 
+      action: handleLogout,
+      color: 'text-red-400',
+      bg: 'bg-red-500/10',
+      border: 'hover:border-red-500'
+    }
+  ];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       
+      {/* Welcome Toast Notification */}
+      {showWelcome && (
+        <WelcomeToast 
+          name={firstName} 
+          onClose={() => setShowWelcome(false)} 
+        />
+      )}
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold text-white">Olá, {firstName}</h1>
-          <p className="text-gray-400">Bem-vindo de volta ao seu painel.</p>
+          <p className="text-gray-400">Bem-vindo ao seu painel de controle.</p>
         </div>
         <div className="flex gap-3">
-          <Button onClick={() => navigate('/admin')} variant="secondary">
-            <Shield size={18} className="mr-2" /> Admin
-          </Button>
-          <Button onClick={() => navigate('/')}>
-            <Plus size={18} className="mr-2" /> Nova Recarga
-          </Button>
+           {/* Header Actions if needed */}
         </div>
       </div>
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Balance Card */}
-        <div className="bg-neon-card border border-gray-800 rounded-xl p-6 relative overflow-hidden group hover:border-neon/50 transition-all flex flex-col justify-between">
+        <div className="bg-neon-card border-rgb rounded-xl p-6 relative overflow-hidden group transition-all flex flex-col justify-between shadow-lg">
           <div className="absolute right-0 top-0 w-24 h-24 bg-neon/10 rounded-bl-full -mr-4 -mt-4 group-hover:bg-neon/20 transition-colors"></div>
           
           <div className="relative z-10">
@@ -76,18 +162,10 @@ export const Dashboard = () => {
               <ArrowUpRight size={14} /> +R$ 15,00 esta semana
             </div>
           </div>
-
-          <button 
-            onClick={handleAddMoney}
-            className="w-full py-2.5 bg-neon/10 hover:bg-neon/20 border border-neon/30 hover:border-neon rounded-lg text-neon font-bold transition-all flex items-center justify-center gap-2 relative z-10"
-          >
-            <Plus size={18} />
-            Adicionar Dinheiro
-          </button>
         </div>
 
         {/* Last Recarge */}
-        <div className="bg-neon-card border border-gray-800 rounded-xl p-6 hover:border-gray-700 transition-all flex flex-col justify-center">
+        <div className="bg-neon-card border-rgb rounded-xl p-6 hover:border-gray-700 transition-all flex flex-col justify-center">
           <div className="flex items-center gap-4 mb-4">
             <div className="p-3 bg-purple-500/10 rounded-lg text-purple-500">
               <History size={24} />
@@ -105,9 +183,35 @@ export const Dashboard = () => {
         </div>
       </div>
 
+      {/* Quick Actions Grid - New Section */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-4">Acesso Rápido</h3>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 md:gap-4">
+          {quickActions.map((action, idx) => (
+            <button
+              key={idx}
+              onClick={action.action}
+              className={`
+                group relative p-3 md:p-4 rounded-xl border border-gray-800 bg-neon-surface 
+                hover:bg-gray-800/80 transition-all duration-200 flex flex-col items-center justify-center gap-2 md:gap-3 text-center
+                ${action.border}
+              `}
+            >
+              <div className={`p-2.5 md:p-3 rounded-full ${action.bg} ${action.color} group-hover:scale-110 transition-transform`}>
+                <action.icon size={20} className="md:w-6 md:h-6" />
+              </div>
+              <div>
+                <div className="font-bold text-white text-xs md:text-base">{action.label}</div>
+                <div className="text-[10px] md:text-xs text-gray-500 mt-1 hidden sm:block">{action.desc}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Chart Section */}
-        <div className="lg:col-span-2 bg-neon-card border border-gray-800 rounded-xl p-6">
+        <div className="lg:col-span-2 bg-neon-card border-rgb rounded-xl p-6">
           <h3 className="text-xl font-bold text-white mb-6">Gastos Mensais</h3>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -144,11 +248,14 @@ export const Dashboard = () => {
         </div>
 
         {/* Recent Transactions List */}
-        <div className="bg-neon-card border border-gray-800 rounded-xl p-6">
-          <h3 className="text-xl font-bold text-white mb-6">Histórico Recente</h3>
+        <div className="bg-neon-card border-rgb rounded-xl p-6">
+          <div className="flex items-center justify-between mb-6">
+             <h3 className="text-xl font-bold text-white">Histórico Recente</h3>
+             <button onClick={() => navigate('/history')} className="text-neon hover:underline text-sm">Ver tudo</button>
+          </div>
           <div className="space-y-4">
             {recentTransactions.map((t) => (
-              <div key={t.id} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-lg transition-colors">
+              <div key={t.id} className="flex items-center justify-between p-3 hover:bg-white/5 rounded-lg transition-colors group cursor-pointer" onClick={() => setSelectedReceipt(t)}>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center text-xs font-bold text-white">
                     {t.provider.substring(0, 2).toUpperCase()}
@@ -158,22 +265,23 @@ export const Dashboard = () => {
                     <p className="text-xs text-gray-500">{t.date}</p>
                   </div>
                 </div>
-                <div className="text-right">
-                  <p className="text-neon font-bold">{formatCurrency(t.value)}</p>
-                  <p className="text-xs text-green-500">{t.status}</p>
+                <div className="flex items-center gap-2">
+                    <div className="text-right">
+                        <p className="text-neon font-bold">{formatCurrency(t.value)}</p>
+                    </div>
+                    <ChevronRight size={16} className="text-gray-600 group-hover:text-neon" />
                 </div>
               </div>
             ))}
-            
-            <button 
-              onClick={() => navigate('/history')}
-              className="w-full py-2 text-sm text-gray-400 hover:text-white hover:underline transition-colors"
-            >
-              Ver histórico completo
-            </button>
           </div>
         </div>
       </div>
+
+      <ReceiptModal 
+        data={selectedReceipt} 
+        isOpen={!!selectedReceipt} 
+        onClose={() => setSelectedReceipt(null)} 
+      />
     </div>
   );
 };
