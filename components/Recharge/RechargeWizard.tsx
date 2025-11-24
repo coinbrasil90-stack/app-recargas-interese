@@ -35,7 +35,8 @@ export const RechargeWizard: React.FC<RechargeWizardProps> = ({ onStart }) => {
   const [receiptData, setReceiptData] = useState<any>(null);
   const [showReceipt, setShowReceipt] = useState(false);
 
-  const PIX_CODE = "00020126580014br.gov.bcb.pix0136123e4567-e89b-12d3-a456-426614174000520400005303986540";
+  // Updated to the requested CPF Key
+  const PIX_CODE = "61060457393";
 
   const handleCategorySelect = (cat: RechargeCategory) => {
     setCategory(cat);
@@ -427,12 +428,12 @@ export const RechargeWizard: React.FC<RechargeWizardProps> = ({ onStart }) => {
               </div>
               <p className="text-black font-bold text-lg mb-1">Pagar: {selectedPackage && formatCurrency(selectedPackage.cost)}</p>
               <p className="text-gray-600 text-sm text-center max-w-xs">
-                Escaneie o QR Code acima ou copie o código abaixo para pagar.
+                Escaneie o QR Code ou copie a <strong>Chave Pix (CPF)</strong> abaixo para pagar.
               </p>
             </div>
 
             <div className="flex gap-2">
-              <div className="flex-1 bg-neon-surface border border-gray-700 rounded-lg px-4 py-3 text-gray-400 truncate font-mono text-sm">
+              <div className="flex-1 bg-neon-surface border border-gray-700 rounded-lg px-4 py-3 text-white font-bold text-center font-mono text-lg">
                 {PIX_CODE}
               </div>
               <Button variant={copied ? "primary" : "secondary"} onClick={handleCopyPix} className="min-w-[100px]">
